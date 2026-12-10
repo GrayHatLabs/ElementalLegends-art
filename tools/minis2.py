@@ -296,12 +296,33 @@ def p_banshee2(k="banshee"):
          "behind her, clawed arms flung wide")
 
 
+def p_banshee3(k="banshee"):
+    # take 3 (2026-12-10): refine the original slender banshee (base.png) instead of a new design -
+    # banshee2 came out as a big-headed blob ghost; the original was right in shape, just faint
+    bf(k, "base3", "banshee, a slender wailing ghost woman floating, tall and thin, very long wild flowing white hair "
+       "streaming behind her, gaunt pale blue face with a wide open screaming mouth and dark eye sockets, long tattered "
+       "dark teal and deep blue gown with strong dark shading, thin arms, no legs, the gown fading into wisps, "
+       "strong contrast", 32, 40, init=d_of(k) / "base.png", strength=420)
+    anim(k, "base3.png", "idle3", "ghost woman floating gently, hair and gown flowing and waving")
+    anim(k, "base3.png", "attack3", "ghost woman screaming with mouth wide open, hair flaring outward, arms spread")
+
+
+def p_banshee4(k="banshee"):
+    # take 4: looser init (300) so the colours can change: a darker gown and an open wailing mouth
+    bf(k, "base4", "banshee, a slender wailing ghost woman floating, very long wild flowing silver-white hair, gaunt pale "
+       "grey-blue face with a wide open black screaming mouth and glowing pale cyan eyes, long tattered DARK TEAL and "
+       "deep navy blue gown, dark shadows in the folds, thin pale arms reaching out, no legs, the gown fading into dark "
+       "wisps at the bottom, haunting, high contrast", 32, 40, init=d_of(k) / "base.png", strength=300)
+    anim(k, "base4.png", "idle4", "ghost woman floating gently, hair and gown flowing and waving")
+    anim(k, "base4.png", "attack4", "ghost woman screaming with mouth wide open, hair flaring outward, arms spread")
+
+
 def p_phoenix2(k="phoenix"):
     anim(k, "base.png", "fly2", "phoenix flying in place with big powerful wing beats, both fiery wings swept high up above "
          "its back and then swept fully down below its body, tail feathers streaming")
 
 
-PIPES = {"banshee2": lambda k: p_banshee2(), "phoenix2": lambda k: p_phoenix2(), "raccoon2": lambda k: p_raccoon2(), "fairy2": lambda k: p_fairy2(),
+PIPES = {"banshee4": lambda k: p_banshee4(), "banshee3": lambda k: p_banshee3(), "banshee2": lambda k: p_banshee2(), "phoenix2": lambda k: p_phoenix2(), "raccoon2": lambda k: p_raccoon2(), "fairy2": lambda k: p_fairy2(),
          "salamander2": lambda k: p_salamander2(), "knight2": p_humanoid, "ogre2": p_humanoid, "goblin": p_humanoid, "ogre": p_humanoid, "knight": p_humanoid, "witch": p_humanoid, "mimic": p_mimic,
          "raccoon": p_raccoon, "fairy": p_fairy, "bear": p_bear, "hive": p_hive, "head": p_head,
          "banshee": p_banshee, "hut": p_hut, "toad": p_toad, "wisp": p_wisp, "salamander": p_salamander,
@@ -846,6 +867,38 @@ def b_banshee2():
     put("enemy_banshee", [("idle", frames(k, "idle2"), 6), ("attack", frames(k, "attack2"), 8)], post=lambda im: ghostly(im, 235))
 
 
+def b_banshee3():
+    k = "banshee"
+    put("enemy_banshee", [("idle", frames(k, "idle3"), 6), ("attack", frames(k, "attack3"), 8)], post=lambda im: ghostly(im, 235))
+
+
+BANSHEE_RAMP = [(22, 48, 62), (34, 74, 90), (52, 106, 122), (84, 146, 158), (132, 190, 196)]
+
+
+def deepen_gown(im):
+    """Take 4's gown came out as pale as the old one: put the teal gown on a darker ramp so the white
+    hair and the figure read (the user found the banshee too faint)."""
+    import colorsys
+    out = im.copy()
+    px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = px[x, y]
+            if not a:
+                continue
+            h, l, s_ = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+            if 0.38 < h < 0.6 and s_ > 0.12 and l < 0.8:
+                px[x, y] = BANSHEE_RAMP[max(0, min(4, int(l * 5.6)) - 1)] + (a,)
+    return out
+
+
+def b_banshee4():
+    # used since 2026-12-10 (v1 kept as reference/enemy_banshee_v1.png)
+    k = "banshee"
+    put("enemy_banshee", [("idle", [deepen_gown(f) for f in frames(k, "idle4")], 6),
+                          ("attack", [deepen_gown(f) for f in frames(k, "attack4")], 8)], post=lambda im: ghostly(im, 240))
+
+
 def b_phoenix2():
     put("enemy_phoenix", [("move", frames("phoenix", "fly2"), 8)])
 
@@ -855,10 +908,10 @@ def b_witch_hat():
     witch_hat.main()
 
 
-BUILDS = {"banshee2": b_banshee2, "phoenix2": b_phoenix2, "goblin": lambda: b_chunky("goblin", "enemy_goblin"), "ogre": lambda: b_chunky("ogre2", "npc_ogre"),
+BUILDS = {"banshee4": b_banshee4, "banshee3": b_banshee3, "banshee2": b_banshee2, "phoenix2": b_phoenix2, "goblin": lambda: b_chunky("goblin", "enemy_goblin"), "ogre": lambda: b_chunky("ogre2", "npc_ogre"),
           "knight": lambda: b_chunky("knight2", "enemy_knight_body", fix=_behead_fix()), "witch": lambda: (b_chunky("witch", "npc_bog_witch"), b_witch_hat()),
           "mimic": b_mimic, "raccoon": b_raccoon, "fairy": b_fairy, "bear": b_bear, "head": b_head,
-          "banshee": b_banshee, "hut": b_hut, "toad": b_toad, "wisp": b_wisp, "salamander": b_salamander,
+          "banshee": b_banshee4, "hut": b_hut, "toad": b_toad, "wisp": b_wisp, "salamander": b_salamander,
           "golem": b_golem, "phoenix": b_phoenix, "mushroom": b_mushroom, "items": b_items}
 
 
