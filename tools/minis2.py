@@ -46,7 +46,7 @@ chars.d_of = d_of
 chunky.d_of = d_of
 charpack.MANIFEST = MANIFEST
 
-SLOTS = threading.Semaphore(8)
+SLOTS = threading.Semaphore(2)  # 2026-12-10: the account is shared by six games at once
 STYLE = "SNES Zelda A Link to the Past style game sprite, bold black outline, rich natural colors, not neon"
 NEG = "background, ground, floor, grass, shadow, text, frame, border, blurry, multiple creatures"
 
@@ -286,7 +286,22 @@ def p_items(k):
         list(ex.map(lambda it: bf(k, it[0], f"{it[1]}, {ICON}", 32, 32), ITEMS.items()))
 
 
-PIPES = {"raccoon2": lambda k: p_raccoon2(), "fairy2": lambda k: p_fairy2(),
+# 2026-12-10 retakes of the weakest sprites: a stronger banshee and a real wing beat for the phoenix
+def p_banshee2(k="banshee"):
+    bf(k, "base2", "banshee, a wailing ghost woman floating, very long wild flowing white hair, glowing pale cyan eyes, "
+       "deep teal and dark blue-green tattered flowing gown with strong dark shading, pale blue skin, no legs, a wispy "
+       "fading dark teal tail, clawed hands, eerie and menacing, strong contrast, front view", 32, 40)
+    anim(k, "base2.png", "idle2", "ghost woman floating and bobbing up and down, wild hair and tattered gown streaming and waving")
+    anim(k, "base2.png", "attack2", "ghost woman shrieking with her mouth wide open, leaning forward, hair blasting out wildly "
+         "behind her, clawed arms flung wide")
+
+
+def p_phoenix2(k="phoenix"):
+    anim(k, "base.png", "fly2", "phoenix flying in place with big powerful wing beats, both fiery wings swept high up above "
+         "its back and then swept fully down below its body, tail feathers streaming")
+
+
+PIPES = {"banshee2": lambda k: p_banshee2(), "phoenix2": lambda k: p_phoenix2(), "raccoon2": lambda k: p_raccoon2(), "fairy2": lambda k: p_fairy2(),
          "salamander2": lambda k: p_salamander2(), "knight2": p_humanoid, "ogre2": p_humanoid, "goblin": p_humanoid, "ogre": p_humanoid, "knight": p_humanoid, "witch": p_humanoid, "mimic": p_mimic,
          "raccoon": p_raccoon, "fairy": p_fairy, "bear": p_bear, "hive": p_hive, "head": p_head,
          "banshee": p_banshee, "hut": p_hut, "toad": p_toad, "wisp": p_wisp, "salamander": p_salamander,
@@ -785,8 +800,22 @@ def b_golem():
     put("enemy_lava_golem", [("idle", [idle[0], idle[2]], 2), ("move", frames(k, "move"), 6)])
 
 
+def wing_beat(im, k, pivot_frac=0.55):
+    """A wing beat in code (2026-12-10: PixelLab's flaps hardly moved): squash everything above the
+    body (the raised wings) toward it by k, the body and tail stay put."""
+    bb = im.getbbox()
+    py = bb[1] + int((bb[3] - bb[1]) * pivot_frac)
+    top = im.crop((0, 0, im.width, py))
+    h = max(1, round(top.height * k))
+    out = Image.new("RGBA", im.size)
+    out.alpha_composite(im.crop((0, py, im.width, im.height)), (0, py))
+    out.alpha_composite(top.resize((im.width, h), Image.NEAREST), (0, py - h))
+    return out
+
+
 def b_phoenix():
-    put("enemy_phoenix", [("move", frames("phoenix", "fly"), 8)])
+    fly = [wing_beat(f, k) for f, k in zip(frames("phoenix", "fly"), (1.0, 0.75, 0.5, 0.75))]
+    put("enemy_phoenix", [("move", fly, 8)])
     im = pad(fit_to(load(d_of("egg") / "base.png"), 14, 18), 16, 20)
     put("obj_phoenix_egg", [("idle", [im, brighten(im)], 2)], cell=(16, 20))
 
@@ -812,8 +841,22 @@ def b_items():
     print("packed mini2_items")
 
 
-BUILDS = {"goblin": lambda: b_chunky("goblin", "enemy_goblin"), "ogre": lambda: b_chunky("ogre2", "npc_ogre"),
-          "knight": lambda: b_chunky("knight2", "enemy_knight_body", fix=_behead_fix()), "witch": lambda: b_chunky("witch", "npc_bog_witch"),
+def b_banshee2():
+    k = "banshee"
+    put("enemy_banshee", [("idle", frames(k, "idle2"), 6), ("attack", frames(k, "attack2"), 8)], post=lambda im: ghostly(im, 235))
+
+
+def b_phoenix2():
+    put("enemy_phoenix", [("move", frames("phoenix", "fly2"), 8)])
+
+
+def b_witch_hat():
+    import witch_hat
+    witch_hat.main()
+
+
+BUILDS = {"banshee2": b_banshee2, "phoenix2": b_phoenix2, "goblin": lambda: b_chunky("goblin", "enemy_goblin"), "ogre": lambda: b_chunky("ogre2", "npc_ogre"),
+          "knight": lambda: b_chunky("knight2", "enemy_knight_body", fix=_behead_fix()), "witch": lambda: (b_chunky("witch", "npc_bog_witch"), b_witch_hat()),
           "mimic": b_mimic, "raccoon": b_raccoon, "fairy": b_fairy, "bear": b_bear, "head": b_head,
           "banshee": b_banshee, "hut": b_hut, "toad": b_toad, "wisp": b_wisp, "salamander": b_salamander,
           "golem": b_golem, "phoenix": b_phoenix, "mushroom": b_mushroom, "items": b_items}
