@@ -1,0 +1,116 @@
+{
+  "paintings": {
+    "prologue1": {
+      "file": "prologue1.png",
+      "size": [
+        320,
+        240
+      ],
+      "source": "generated/paint_prologue1/pro1.png"
+    },
+    "prologue2": {
+      "file": "prologue2.png",
+      "size": [
+        320,
+        240
+      ],
+      "source": "generated/paint_prologue2/pro1.png"
+    },
+    "prologue3": {
+      "file": "prologue3.png",
+      "size": [
+        320,
+        240
+      ],
+      "source": "generated/paint_prologue3/pro1.png"
+    },
+    "prologue4": {
+      "file": "prologue4.png",
+      "size": [
+        320,
+        240
+      ],
+      "source": "generated/paint_prologue4/pro1.png"
+    },
+    "boss1": {
+      "file": "boss1.png",
+      "size": [
+        320,
+        240
+      ],
+      "source": "generated/paint_boss1/pro1.png"
+    },
+    "boss2": {
+      "file": "boss2.png",
+      "size": [
+        320,
+        240
+      ],
+      "source": "generated/paint_boss2/pro1.png"
+    },
+    "boss3": {
+      "file": "boss3.png",
+      "size": [
+        320,
+        240
+      ],
+      "source": "generated/paint_boss3/pro1.png"
+    },
+    "boss4": {
+      "file": "boss4.png",
+      "size": [
+        320,
+        240
+      ],
+      "source": "generated/paint_boss4/pro1.png"
+    },
+    "boss5": {
+      "file": "boss5.png",
+      "size": [
+        320,
+        240
+      ],
+      "source": "generated/paint_boss5/pro1.png"
+    },
+    "boss6": {
+      "file": "boss6.png",
+      "size": [
+        320,
+        240
+      ],
+      "source": "generated/paint_boss6/pro1.png"
+    },
+    "ending1": {
+      "file": "ending1.png",
+      "size": [
+        320,
+        240
+      ],
+      "source": "generated/paint_ending1/pro1.png"
+    },
+    "ending2": {
+      "file": "ending2.png",
+      "size": [
+        320,
+        240
+      ],
+      "source": "generated/paint_ending2/pro2.png"
+    },
+    "ending3": {
+      "file": "ending3.png",
+      "size": [
+        320,
+        240
+      ],
+      "source": "generated/paint_ending3/pro1.png"
+    },
+    "region_frostmarch": {
+      "file": "region_frostmarch.png",
+      "size": [
+        320,
+        240
+      ],
+      "source": "generated/paint_region_frostmarch/pro1.png"
+    }
+  }
+}
