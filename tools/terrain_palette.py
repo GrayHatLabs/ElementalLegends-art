@@ -31,6 +31,16 @@ PURPLE_BRICK = [(128, 96, 160), (96, 68, 128), (70, 48, 100), (48, 32, 72)]
 FLOWERS = [(240, 232, 208), (240, 208, 88), (224, 104, 104)]
 WOOD = [(136, 100, 64), (96, 68, 44), (64, 44, 32)]
 CYAN_GLINT = [(176, 232, 248)]
+# FROSTMARCH (12) / RIMEWATER CAVERN (13): mid-light lavender-blue snow, never pure white
+SNOW = [(220, 228, 240), (196, 206, 230), (172, 182, 216), (146, 156, 198), (118, 126, 176)]
+PINE = [(64, 112, 88), (44, 88, 72), (30, 66, 58), (20, 46, 46), (14, 30, 36)]
+SNOWCAP = [(240, 246, 252), (208, 222, 240)]
+ICEWATER = [(28, 44, 92), (36, 62, 120), (48, 86, 148), (70, 116, 176)]
+FLOE = [(214, 230, 244), (170, 196, 224)]
+ICE = [(214, 240, 252), (168, 214, 240), (120, 178, 224), (82, 136, 196), (54, 96, 156)]
+FROSTSTONE = [(150, 164, 184), (122, 136, 160), (96, 108, 134), (70, 80, 106), (48, 56, 80)]
+BLACKWATER = [(10, 16, 30), (16, 26, 48), (24, 40, 70), (40, 64, 100)]
+NAVY = [(16, 20, 40), (30, 36, 64)]
 
 THEMES = {
     0: {"wall": GRASS + CANOPY + OUTLINE, "water": GRASS + WATER + OUTLINE, "deco": GRASS + CANOPY + FLOWERS + WOOD + OUTLINE},
@@ -45,6 +55,10 @@ THEMES = {
     7: {"wall": REDBLK + CHAR + GLOW + OUTLINE, "water": REDBLK + LAVA + OUTLINE},
     8: {"wall": BLUE_MARBLE + BLUEGREY + OUTLINE, "water": BLUE_MARBLE + BLUEGREY[2:] + WATER + [(40, 120, 200), (24, 80, 168)] + OUTLINE},
     9: {"wall": OBSID + PURPLE_BRICK + OUTLINE + [(160, 120, 200)], "water": OBSID + WATER + OUTLINE + [(160, 120, 200)]},
+    12: {"wall": SNOW + PINE + SNOWCAP + NAVY, "water": SNOW + ICEWATER + FLOE + NAVY,
+         "deco": SNOW[1:] + PINE + SNOWCAP + GREY[1:] + ICE[:4] + WOOD[1:] + NAVY},
+    13: {"wall": FROSTSTONE + ICE + NAVY, "water": FROSTSTONE + BLACKWATER + ICE[1:3] + NAVY,
+         "deco": FROSTSTONE + ICE + [(232, 226, 208), (196, 186, 164), (150, 140, 124)] + NAVY},
 }
 
 
@@ -71,7 +85,10 @@ def swatch(cols, path, size=64, cell=8):
 if __name__ == "__main__":
     d = Path(__file__).resolve().parent.parent / "generated" / "palettes"
     d.mkdir(parents=True, exist_ok=True)
+    only = {int(a) for a in __import__("sys").argv[1:]}
     for t, kinds in THEMES.items():
+        if only and t not in only:
+            continue
         for k in kinds:
             swatch(palette(t, k), d / f"theme{t}_{k}.png")
     print("wrote", d)

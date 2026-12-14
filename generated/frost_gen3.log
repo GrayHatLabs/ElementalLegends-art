@@ -1,0 +1,11 @@
+submit frost wyrm minimax idle3 (balance 7483.0)
+call frost wraith bitforge base2 (balance 7483.0)
+saved generated\frost_wraith\base2.png
+submit frost wraith minimax mmattack (balance 7481.0)
+saved 9 frames wyrm idle3
+submit frost wyrm minimax attack3 (balance 7480.0)
+saved 9 frames wraith mmattack
+DONE wraith2
+saved 9 frames wyrm attack3
+DONE wyrm3
+ALL DONE; frost batch total so far 43.0 generations

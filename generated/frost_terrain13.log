@@ -1,0 +1,13 @@
+submit terrain theme13 wall (balance 7586.0)
+tileset 13 wall 1f420b8c-c4cd-4359-8f45-9dfae34417cc
+submit terrain theme13 water (balance 7579.0)
+tileset 13 water 45ec26d3-f624-4c2c-b3e2-1c12811c361c
+floorswap -> D:\projects\ElementalLegends-art\generated\tiles_13_rimewater_water_fixed
+call terrain theme13 deco icicle (balance 7576.0)
+saved D:\projects\ElementalLegends-art\generated\deco_13_icicle\image.png
+call terrain theme13 deco crystals (balance 7573.0)
+saved D:\projects\ElementalLegends-art\generated\deco_13_crystals\image.png
+call terrain theme13 deco bones (balance 7569.0)
+saved D:\projects\ElementalLegends-art\generated\deco_13_bones\image.png
+demo D:\projects\ElementalLegends-art\generated\tiles_13_rimewater_wall\demo24.png (336, 216)
+demo D:\projects\ElementalLegends-art\generated\tiles_13_rimewater_water\demo24.png (336, 216)

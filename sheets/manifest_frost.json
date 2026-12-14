@@ -1,0 +1,137 @@
+{
+  "sprites": {
+    "enemy_frost_wraith": {
+      "file": "enemy_frost_wraith.png",
+      "cell": [
+        28,
+        32
+      ],
+      "anims": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 6
+        },
+        "attack": {
+          "row": 1,
+          "frames": 4,
+          "fps": 8
+        }
+      }
+    },
+    "enemy_frost_wyrm": {
+      "file": "enemy_frost_wyrm.png",
+      "cell": [
+        96,
+        72
+      ],
+      "anims": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 5
+        },
+        "attack": {
+          "row": 1,
+          "frames": 4,
+          "fps": 8
+        },
+        "burrow": {
+          "row": 2,
+          "frames": 4,
+          "fps": 8
+        }
+      }
+    },
+    "enemy_ice_beetle": {
+      "file": "enemy_ice_beetle.png",
+      "cell": [
+        28,
+        22
+      ],
+      "anims": {
+        "move": {
+          "row": 0,
+          "frames": 4,
+          "fps": 8
+        },
+        "shell": {
+          "row": 1,
+          "frames": 2,
+          "fps": 2
+        }
+      }
+    },
+    "enemy_snow_wolf": {
+      "file": "enemy_snow_wolf.png",
+      "cell": [
+        32,
+        26
+      ],
+      "anims": {
+        "idle": {
+          "row": 0,
+          "frames": 2,
+          "fps": 3
+        },
+        "move": {
+          "row": 1,
+          "frames": 4,
+          "fps": 10
+        },
+        "attack": {
+          "row": 2,
+          "frames": 4,
+          "fps": 12
+        }
+      }
+    },
+    "enemy_yeti": {
+      "file": "enemy_yeti.png",
+      "cell": [
+        40,
+        44
+      ],
+      "anims": {
+        "move": {
+          "row": 0,
+          "frames": 4,
+          "fps": 6
+        },
+        "attack": {
+          "row": 1,
+          "frames": 4,
+          "fps": 8
+        }
+      }
+    },
+    "frost_items": {
+      "file": "frost_items.png",
+      "cell": [
+        16,
+        16
+      ],
+      "anims": {
+        "charm": {
+          "row": 0,
+          "frames": 1,
+          "fps": 1
+        }
+      }
+    },
+    "obj_cave_frost": {
+      "file": "obj_cave_frost.png",
+      "cell": [
+        96,
+        72
+      ],
+      "anims": {
+        "idle": {
+          "row": 0,
+          "frames": 1,
+          "fps": 4
+        }
+      }
+    }
+  }
+}

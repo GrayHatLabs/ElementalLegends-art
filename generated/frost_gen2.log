@@ -1,0 +1,31 @@
+call frost wyrm bitforge base2 (balance 7503.0)
+call frost wolf bitforge base2 (balance 7503.0)
+saved generated\frost_wolf\base2.png
+submit frost yeti minimax mmwalk (balance 7500.0)
+saved generated\frost_wyrm\base2.png
+DONE wyrm2
+submit terrain theme13 wall (balance 7499.0)
+saved 9 frames yeti mmwalk
+call terrain theme12 deco snowrock retake (balance 7495.0)
+submit frost wolf animtext run2 (balance 7495.0)
+tileset 13 wall 77df5cae-648c-45b5-85b4-50f3df0e5a2a
+saved D:\projects\ElementalLegends-art\generated\deco_12_snowrock\image.png
+submit frost yeti minimax mmattack (balance 7492.0)
+saved 5 frames wolf run2
+submit terrain theme13 water (balance 7490.0)
+saved 9 frames yeti mmattack
+DONE yeti2
+call terrain theme12 deco icecrystal retake (balance 7489.0)
+submit frost wolf animtext attack2 (balance 7488.0)
+tileset 13 water 930a91e2-0da0-45d1-bbe0-1801fe682f37
+floorswap -> D:\projects\ElementalLegends-art\generated\tiles_13_rimewater_water_fixed
+DONE terrain13
+saved D:\projects\ElementalLegends-art\generated\deco_12_icecrystal\image.png
+call terrain theme13 deco crystals retake (balance 7487.0)
+saved 5 frames wolf attack2
+DONE wolf2
+saved D:\projects\ElementalLegends-art\generated\deco_13_crystals\image.png
+call terrain theme13 deco bones retake (balance 7484.0)
+saved D:\projects\ElementalLegends-art\generated\deco_13_bones\image.png
+DONE decos2
+ALL DONE; frost batch total so far 39.0 generations

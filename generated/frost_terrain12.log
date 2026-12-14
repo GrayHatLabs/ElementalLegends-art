@@ -1,0 +1,19 @@
+submit terrain theme12 wall (balance 7586.0)
+tileset 12 wall 8ec3e2cd-3aa5-473d-a408-fa67d5eb3605
+submit terrain theme12 water (balance 7578.0)
+Traceback (most recent call last):
+  File "D:\projects\ElementalLegends-art\tools\terrain_gen.py", line 201, in <module>
+    gen_water(t)
+    ~~~~~~~~~^^^
+  File "D:\projects\ElementalLegends-art\tools\terrain_gen.py", line 173, in gen_water
+    gen_guarded(t, "water")
+    ~~~~~~~~~~~^^^^^^^^^^^^
+  File "D:\projects\ElementalLegends-art\tools\terrain_gen.py", line 139, in gen_guarded
+    r, j = frost_api.submit(f"terrain theme{t} {kind}", "/create-tileset", body, d / "job.json")
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\projects\ElementalLegends-art\tools\frost_api.py", line 106, in submit
+    j = poll(jid, tag) if jid else r
+        ~~~~^^^^^^^^^^
+  File "D:\projects\ElementalLegends-art\tools\frost_api.py", line 85, in poll
+    raise RuntimeError(f"job failed {tag}: {json.dumps(j.get('last_response'))[:400]}")
+RuntimeError: job failed terrain theme12 water: {"code": 504, "type": "error", "trace": null, "detail": "Connection timed out. The server took too long to respond. Please try again.", "limit_type": null, "tileset_id": "a8675350-c03d-4471-a35a-e1c3b9d7b7e9", "request_type": "tileset", "tileset_name": "dark deep blue icy lake water with a few small \u2197 packed snow field, soft light blue-white snow", "queue_position": 0, "tileset_description": 

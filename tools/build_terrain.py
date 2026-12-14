@@ -14,7 +14,8 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from atlas import atlas  # noqa: E402
-from terrain_gen import THEMES, tdir  # noqa: E402
+from terrain_gen import THEMES, GUARDED, tdir  # noqa: E402
+import objects  # noqa: E402
 
 ART = Path(__file__).resolve().parent.parent
 GEN = ART / "generated"
@@ -22,8 +23,19 @@ OUT = ART / "sheets" / "terrain"
 TP = 24
 
 
+def _final(t, kind, d):
+    """Themes with a 'postprocess' entry use the recoloured copies terrain_gen.finalize() writes
+    (tiles_<N>_<short>_<kind>_final); every other theme uses d unchanged."""
+    f = tdir(t, kind).with_name(tdir(t, kind).name + "_final")
+    return f if THEMES[t].get("postprocess") and f.exists() else d
+
+
+def wall_dir(t):
+    return _final(t, "wall", tdir(t, "wall"))
+
+
 def water_dir(t):
-    return tdir(t, "water").with_name(tdir(t, "water").name + "_fixed")
+    return _final(t, "water", tdir(t, "water").with_name(tdir(t, "water").name + "_fixed"))
 
 
 def main():
@@ -40,12 +52,15 @@ def main():
     }
     for t, th in THEMES.items():
         wall_png, water_png = f"theme{t}_wall.png", f"theme{t}_water.png"
-        atlas(tdir(t, "wall"), TP).save(OUT / wall_png)
+        atlas(wall_dir(t), TP).save(OUT / wall_png)
         atlas(water_dir(t), TP).save(OUT / water_png)
         is_lava = "lava" in th["water"].lower()
         decos = {}
         for n, desc in th.get("decos", {}).items():
-            im = Image.open(GEN / f"deco_{t}_{n}" / "image.png").convert("RGBA").resize((TP, TP), Image.NEAREST)
+            im = Image.open(GEN / f"deco_{t}_{n}" / "image.png").convert("RGBA")
+            if t in GUARDED:  # FROSTMARCH batch: drop detached specks before the downscale
+                im = objects.clean(im, min_speck=12)
+            im = im.resize((TP, TP), Image.NEAREST)
             f = f"theme{t}_deco_{n}.png"
             im.save(OUT / f)
             decos[n] = {"file": f, "prompt": desc}
@@ -62,6 +77,18 @@ def main():
             "palette_images": {k: f"generated/palettes/theme{t}_{k}.png" for k in
                                (("wall", "water", "deco") if th.get("decos") else ("wall", "water"))},
         })
+    # keep themes built by other tools (10 SHOP INTERIOR: shop_gen.py, 11 CAVE: polish_oct.py)
+    built = {t["index"] for t in doc["themes"]}
+    if (OUT / "terrain.json").exists():
+        old = json.loads((OUT / "terrain.json").read_text())
+        doc["themes"] += [t for t in old["themes"] if t["index"] not in built]
+    doc["themes"].sort(key=lambda t: t["index"])
+    for th in doc["themes"]:  # post-processing notes for themes that have them (see THEMES[t]["postprocess"])
+        pp = THEMES.get(th["index"], {}).get("postprocess")
+        if pp:
+            for k in ("wall", "water"):
+                if pp.get(k):
+                    th[k]["postprocess"] = pp[k]
     (OUT / "terrain.json").write_text(json.dumps(doc, indent=2))
     contact_sheet()
     print("built", OUT)
@@ -71,7 +98,7 @@ def contact_sheet():
     rows = []
     for t, th in THEMES.items():
         demos = []
-        for d in (tdir(t, "wall"), water_dir(t)):
+        for d in (wall_dir(t), water_dir(t)):
             p = d / "demo24.png"
             subprocess.run([sys.executable, str(ART / "tools" / "wang_demo.py"), str(d), str(p), str(TP), "3"],
                            check=True, capture_output=True)

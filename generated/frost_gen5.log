@@ -1,0 +1,7 @@
+call frost charm bitforge base2 (balance 7469.0)
+submit frost wraith minimax mmattack1 (balance 7469.0)
+saved 9 frames wraith mmattack1
+DONE wraith3
+saved generated\frost_charm\base2.png
+DONE charm2
+ALL DONE; frost batch total so far 47.0 generations

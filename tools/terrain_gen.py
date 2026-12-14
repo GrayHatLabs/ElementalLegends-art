@@ -9,6 +9,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 ART = Path(__file__).resolve().parent.parent
 GEN = ART / "generated"
 PAL = GEN / "palettes"
@@ -81,7 +83,72 @@ THEMES = {
             wall=f"raised tower wall of dark purple stone bricks seen from above, {STYLE} dungeon",
             wall_tr="deep dark shadow at the base of the purple brick wall",
             water=WATER_BLUE, water_tr="obsidian pool edge"),
+    # 2026-12-13 FROSTMARCH batch (generated with the guarded frost_api path, see gen_guarded)
+    12: dict(name="FROSTMARCH", short="frostmarch",
+             floor=f"packed snow field, soft light blue-white snow with lavender-blue shading, gentle wind drift ripples and a few faint footprints, mid-light values, not pure white, gentle shading, {STYLE} overworld snow, not neon",
+             wall=f"dense wall of dark green pine tree crowns seen from directly above, pointed fir branches heavily laden with white snow on top, dark blue-green shadows between the trees, clearly darker than the snow ground, {STYLE} snowy forest",
+             wall_tr="soft lavender-blue tree shadow falling on the snow",
+             water=f"dark deep blue icy lake water with a few small floating white ice floes and subtle ripple highlights, clearly liquid, {STYLE} water, not neon",
+             water_tr="snowy lake shore edge with a thin rim of pale ice",
+             # snowrock/icecrystal (12) and crystals/bones (13): final takes are bitforge from a painted init
+             # (frost.py gen_decos2/gen_decos3); first takes kept in generated/deco_<t>_<n>_try1/
+             decos={"pine": f"single small snowy pine fir tree, dark green triangular tiers covered with white snow on top, short brown trunk, {STYLE}, muted rich colors",
+                    "snowrock": "single rounded grey granite boulder with a thick white snow cap on top, grey rock clearly visible on the lower half, simple clean shape, SNES Zelda A Link to the Past style, muted colors",
+                    "icecrystal": "small cluster of three sharp pointed pale blue ice crystal shards poking up out of a small snow mound, faceted, SNES Zelda A Link to the Past style"}),
+    # take 1 (tiles_13_rimewater_*_try1) came out inverted: plain mid-blue floor and a dark tiled wall
+    13: dict(name="RIMEWATER CAVERN", short="rimewater",
+             floor=f"ice cave dungeon floor of dark slate blue-grey stone flagstones with white frost in the cracks and a few patches of smooth glassy pale blue ice, calm, gentle shading, {STYLE} dungeon, not neon",
+             wall=f"raised wall of big rounded chunks of thick translucent pale blue glacier ice seen from above, bright white-blue highlights on top, darker blue cracks between the ice chunks, clearly much brighter than the dark stone floor, {STYLE} ice cave",
+             wall_tr="dark blue shadow and frost at the foot of the ice wall",
+             water=f"dark freezing blue-black still water, deep and cold, faint pale blue ripple highlights, clearly liquid, {STYLE} water, not neon",
+             water_tr="frosted stone pool edge with a thin rim of ice",
+             decos={"icicle": f"single pale blue ice stalagmite, a pointed cone of translucent ice rising from the floor, a few small ice chips at its base, {STYLE}",
+                    "crystals": "big cluster of five tall sharp pointed pale blue and white ice crystal shards growing up from a dark rock, faceted, SNES Zelda A Link to the Past style",
+                    "bones": "frozen animal bones lying on the ground: a white ribcage, a long leg bone and a small horned animal skull with dark eye sockets, half buried in pale blue frost, SNES Zelda A Link to the Past style, muted colors"}),
 }
+GUARDED = (12, 13)
+THEMES[12]["postprocess"] = {
+    "wall": "snow tones pulled down to mid-light lavender-blue so white sprites read on it (terrain_gen.finalize)",
+    "water": "same snow recolour as the wall set (floor stays identical), after tools/floorswap.py"}
+
+
+def _snow_tone(c):
+    """Theme 12: PixelLab's snow came out near-white (231,231,246); scale bright low-saturation pixels so the
+    base snow lands on (200,208,232)."""
+    import colorsys
+    r, g, b = c
+    h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+    if v > 0.7 and s < 0.3:
+        return (round(r * 0.866), round(g * 0.9), round(b * 0.943))
+    return c
+
+
+TONE = {12: _snow_tone}
+
+
+def finalize(t):
+    """Recolour the wall set and the floor-swapped water set of theme t into *_final dirs (same colour map
+    for both, so wall index 0 and water index 15 stay the identical floor tile)."""
+    import shutil
+    from PIL import Image
+    fn = TONE[t]
+    for src in (tdir(t, "wall"), tdir(t, "water").with_name(tdir(t, "water").name + "_fixed")):
+        kind = "wall" if src.name.endswith("_wall") else "water"
+        dst = tdir(t, kind).with_name(tdir(t, kind).name + "_final")
+        if dst.exists():
+            shutil.rmtree(dst)
+        dst.mkdir(parents=True)
+        shutil.copy(src / "tileset.json", dst / "tileset.json")
+        for f in src.glob("tileset_tiles_*_image.png"):
+            im = Image.open(f).convert("RGBA")
+            px = im.load()
+            for y in range(im.height):
+                for x in range(im.width):
+                    p = px[x, y]
+                    if p[3]:
+                        px[x, y] = (*fn(p[:3]), p[3])
+            im.save(dst / f.name)
+        print("finalized", dst.name)
 NEG = "neon colors, background, ground, grass floor, text, frame"
 
 
@@ -94,13 +161,65 @@ def tdir(t, kind):
     return GEN / f"tiles_{t}_{THEMES[t]['short']}_{kind}"
 
 
+def gen_guarded(t, kind):
+    """Themes 12+: same requests as pixellab.py tileset/image, but via frost_api (balance check, 2 slots,
+    429 backoff, job resume, frost_usage.log)."""
+    import frost_api
+    from pixellab import b64img, save_b64, find_b64, find_urls, download
+    th = THEMES[t]
+    if kind in ("wall", "water"):
+        d = tdir(t, kind)
+        if (d / "tileset.json").exists():
+            return
+        if kind == "wall":
+            lower, upper, tr, base = th["floor"], th["wall"], th["wall_tr"], {}
+        else:
+            info = json.loads((tdir(t, "wall") / "tileset.json").read_text())
+            lower, upper, tr = th["water"], th["floor"], th["water_tr"]
+            base = {"upper_base_tile_id": info["metadata"]["terrain_ids"]["lower"]}
+        body = {"lower_description": lower, "upper_description": upper, "transition_description": tr,
+                "tile_size": {"width": 32, "height": 32}, "view": "high top-down", "outline": "selective outline",
+                "shading": "medium shading", "detail": "medium detail", "transition_size": 0.25,
+                "color_image": b64img(PAL / f"theme{t}_{kind}.png"), **base}
+        r, j = frost_api.submit(f"terrain theme{t} {kind}", "/create-tileset", body, d / "job.json")
+        (d / "create.json").write_text(json.dumps(r, indent=2)[:20000])
+        tid = r.get("tileset_id") or r.get("id")
+        info = frost_api.call("GET", f"/tilesets/{tid}") if tid else j
+        (d / "tileset.json").write_text(json.dumps(info, indent=2))
+        for path, url in find_urls(info):
+            download(url, d / (path.replace(".", "_") + ".png"))
+        for path, img in find_b64(info):
+            save_b64(img, d / (path.replace(".", "_") + ".png"))
+        (d / "state.json").write_text(json.dumps({"tileset_id": tid, "lower": lower, "upper": upper, **base}, indent=2))
+        print("tileset", t, kind, tid, flush=True)
+    else:
+        for n, desc in th.get("decos", {}).items():
+            d = GEN / f"deco_{t}_{n}"
+            if (d / "image.png").exists():
+                continue
+            body = {"description": desc, "image_size": {"width": 32, "height": 32}, "no_background": True,
+                    "outline": "single color black outline", "shading": "basic shading", "detail": "low detail",
+                    "view": "low top-down", "color_image": b64img(PAL / f"theme{t}_deco.png"), "negative_description": NEG}
+            r = frost_api.sync(f"terrain theme{t} deco {n}", "/create-image-bitforge", body)
+            save_b64(r["image"], d / "image.png")
+            print("saved", d / "image.png", flush=True)
+
+
 def gen_wall(t):
+    if t in GUARDED:
+        return gen_guarded(t, "wall")
     th = THEMES[t]
     if not (tdir(t, "wall") / "tileset.json").exists():
         run("tileset", tdir(t, "wall").name, th["floor"], th["wall"], 32, th["wall_tr"], PAL / f"theme{t}_wall.png", "0.25")
 
 
 def gen_water(t):
+    if t in GUARDED:
+        gen_guarded(t, "water")
+        if (tdir(t, "water") / "tileset.json").exists() and not tdir(t, "water").with_name(tdir(t, "water").name + "_fixed").exists():
+            import floorswap
+            floorswap.swap(tdir(t, "wall"), tdir(t, "water"))
+        return
     th = THEMES[t]
     if (tdir(t, "water") / "tileset.json").exists():
         return
@@ -110,6 +229,8 @@ def gen_water(t):
 
 
 def gen_deco(t):
+    if t in GUARDED:
+        return gen_guarded(t, "deco")
     for n, desc in THEMES[t].get("decos", {}).items():
         d = GEN / f"deco_{t}_{n}"
         if not (d / "image.png").exists():
@@ -117,6 +238,9 @@ def gen_deco(t):
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "finalize":
+        finalize(int(sys.argv[2]))
+        sys.exit()
     t = int(sys.argv[1])
     what = sys.argv[2] if len(sys.argv) > 2 else "all"
     if what in ("wall", "all"):

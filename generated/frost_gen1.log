@@ -1,0 +1,42 @@
+call frost wolf bitforge base (balance 7561.0)
+call frost yeti bitforge base (balance 7561.0)
+saved generated\frost_yeti\base.png
+saved generated\frost_wolf\base.png
+call frost wraith bitforge base (balance 7557.0)
+call frost beetle bitforge base (balance 7557.0)
+saved generated\frost_wraith\base.png
+call frost wyrm bitforge base (balance 7548.0)
+saved generated\frost_beetle\base.png
+call frost charm bitforge base (balance 7547.0)
+saved generated\frost_wyrm\base.png
+submit frost cave map base (balance 7539.0)
+saved generated\frost_charm\base.png
+DONE charm
+submit frost yeti animtext walk (balance 7537.0)
+saved generated\frost_cave\base.png
+DONE cave
+submit frost wolf animtext run (balance 7534.0)
+saved 5 frames yeti walk
+submit frost wraith animtext idle (balance 7527.0)
+saved 5 frames wolf run
+submit frost beetle animtext crawl (balance 7526.0)
+saved 5 frames beetle crawl
+submit frost wyrm minimax idle (balance 7522.0)
+saved 5 frames wraith idle
+submit frost yeti animtext attack (balance 7519.0)
+saved 9 frames wyrm idle
+submit frost wolf animtext attack (balance 7517.0)
+saved 5 frames yeti attack
+DONE yeti
+call frost beetle bitforge shell (balance 7514.0)
+saved 5 frames wolf attack
+DONE wolf
+submit frost wraith animtext attack (balance 7511.0)
+saved generated\frost_beetle\shell.png
+DONE beetle
+submit frost wyrm minimax attack (balance 7507.0)
+saved 9 frames wyrm attack
+DONE wyrm
+saved 5 frames wraith attack
+DONE wraith
+ALL DONE; frost batch total so far 27.0 generations

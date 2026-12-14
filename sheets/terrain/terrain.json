@@ -431,6 +431,94 @@
         "wall": "generated/polish_oct/pal_wall.png",
         "deco": "generated/polish_oct/pal_deco.png"
       }
+    },
+    {
+      "index": 12,
+      "name": "FROSTMARCH",
+      "wall": {
+        "file": "theme12_wall.png",
+        "lower": "floor (walkable)",
+        "upper": "wall (solid)",
+        "lower_prompt": "packed snow field, soft light blue-white snow with lavender-blue shading, gentle wind drift ripples and a few faint footprints, mid-light values, not pure white, gentle shading, SNES Zelda A Link to the Past style overworld snow, not neon",
+        "upper_prompt": "dense wall of dark green pine tree crowns seen from directly above, pointed fir branches heavily laden with white snow on top, dark blue-green shadows between the trees, clearly darker than the snow ground, SNES Zelda A Link to the Past style snowy forest",
+        "transition_prompt": "soft lavender-blue tree shadow falling on the snow",
+        "floor_tile_index": 0,
+        "wall_tile_index": 15,
+        "postprocess": "snow tones pulled down to mid-light lavender-blue so white sprites read on it (terrain_gen.finalize)"
+      },
+      "water": {
+        "file": "theme12_water.png",
+        "lower": "water (not walkable)",
+        "upper": "floor (walkable)",
+        "lower_prompt": "dark deep blue icy lake water with a few small floating white ice floes and subtle ripple highlights, clearly liquid, SNES Zelda A Link to the Past style water, not neon",
+        "upper_prompt": "packed snow field, soft light blue-white snow with lavender-blue shading, gentle wind drift ripples and a few faint footprints, mid-light values, not pure white, gentle shading, SNES Zelda A Link to the Past style overworld snow, not neon",
+        "transition_prompt": "snowy lake shore edge with a thin rim of pale ice",
+        "liquid_tile_index": 0,
+        "floor_tile_index": 15,
+        "postprocess": "same snow recolour as the wall set (floor stays identical), after tools/floorswap.py"
+      },
+      "decos": {
+        "pine": {
+          "file": "theme12_deco_pine.png",
+          "prompt": "single small snowy pine fir tree, dark green triangular tiers covered with white snow on top, short brown trunk, SNES Zelda A Link to the Past style, muted rich colors"
+        },
+        "snowrock": {
+          "file": "theme12_deco_snowrock.png",
+          "prompt": "single rounded grey granite boulder with a thick white snow cap on top, grey rock clearly visible on the lower half, simple clean shape, SNES Zelda A Link to the Past style, muted colors"
+        },
+        "icecrystal": {
+          "file": "theme12_deco_icecrystal.png",
+          "prompt": "small cluster of three sharp pointed pale blue ice crystal shards poking up out of a small snow mound, faceted, SNES Zelda A Link to the Past style"
+        }
+      },
+      "palette_images": {
+        "wall": "generated/palettes/theme12_wall.png",
+        "water": "generated/palettes/theme12_water.png",
+        "deco": "generated/palettes/theme12_deco.png"
+      }
+    },
+    {
+      "index": 13,
+      "name": "RIMEWATER CAVERN",
+      "wall": {
+        "file": "theme13_wall.png",
+        "lower": "floor (walkable)",
+        "upper": "wall (solid)",
+        "lower_prompt": "ice cave dungeon floor of dark slate blue-grey stone flagstones with white frost in the cracks and a few patches of smooth glassy pale blue ice, calm, gentle shading, SNES Zelda A Link to the Past style dungeon, not neon",
+        "upper_prompt": "raised wall of big rounded chunks of thick translucent pale blue glacier ice seen from above, bright white-blue highlights on top, darker blue cracks between the ice chunks, clearly much brighter than the dark stone floor, SNES Zelda A Link to the Past style ice cave",
+        "transition_prompt": "dark blue shadow and frost at the foot of the ice wall",
+        "floor_tile_index": 0,
+        "wall_tile_index": 15
+      },
+      "water": {
+        "file": "theme13_water.png",
+        "lower": "water (not walkable)",
+        "upper": "floor (walkable)",
+        "lower_prompt": "dark freezing blue-black still water, deep and cold, faint pale blue ripple highlights, clearly liquid, SNES Zelda A Link to the Past style water, not neon",
+        "upper_prompt": "ice cave dungeon floor of dark slate blue-grey stone flagstones with white frost in the cracks and a few patches of smooth glassy pale blue ice, calm, gentle shading, SNES Zelda A Link to the Past style dungeon, not neon",
+        "transition_prompt": "frosted stone pool edge with a thin rim of ice",
+        "liquid_tile_index": 0,
+        "floor_tile_index": 15
+      },
+      "decos": {
+        "icicle": {
+          "file": "theme13_deco_icicle.png",
+          "prompt": "single pale blue ice stalagmite, a pointed cone of translucent ice rising from the floor, a few small ice chips at its base, SNES Zelda A Link to the Past style"
+        },
+        "crystals": {
+          "file": "theme13_deco_crystals.png",
+          "prompt": "big cluster of five tall sharp pointed pale blue and white ice crystal shards growing up from a dark rock, faceted, SNES Zelda A Link to the Past style"
+        },
+        "bones": {
+          "file": "theme13_deco_bones.png",
+          "prompt": "frozen animal bones lying on the ground: a white ribcage, a long leg bone and a small horned animal skull with dark eye sockets, half buried in pale blue frost, SNES Zelda A Link to the Past style, muted colors"
+        }
+      },
+      "palette_images": {
+        "wall": "generated/palettes/theme13_wall.png",
+        "water": "generated/palettes/theme13_water.png",
+        "deco": "generated/palettes/theme13_deco.png"
+      }
     }
   ]
 }

@@ -1,0 +1,11 @@
+submit terrain theme12 water (balance 7561.0)
+tileset 12 water 843e76dd-3486-4c8b-aa27-87015256f8d0
+floorswap -> D:\projects\ElementalLegends-art\generated\tiles_12_frostmarch_water_fixed
+call terrain theme12 deco pine (balance 7556.0)
+saved D:\projects\ElementalLegends-art\generated\deco_12_pine\image.png
+call terrain theme12 deco snowrock (balance 7552.0)
+saved D:\projects\ElementalLegends-art\generated\deco_12_snowrock\image.png
+call terrain theme12 deco icecrystal (balance 7546.0)
+saved D:\projects\ElementalLegends-art\generated\deco_12_icecrystal\image.png
+demo D:\projects\ElementalLegends-art\generated\tiles_12_frostmarch_wall\demo24.png (336, 216)
+demo D:\projects\ElementalLegends-art\generated\tiles_12_frostmarch_water\demo24.png (336, 216)
